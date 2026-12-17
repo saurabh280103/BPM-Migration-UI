@@ -13,33 +13,27 @@ export const OUTPUT_STATUS = {
   ERROR: "ERROR",
 };
 
-export const ACCEPTED_FILE_EXTENSIONS = ["json"];
+export const ACCEPTED_FILE_EXTENSIONS = [
+  "xml",
+];
 
 export const MAX_FILE_SIZE_BYTES =
-  30 * 1024 * 1024;
+  40 * 1024 * 1024;
 
 export const MIGRATION_OPERATIONS = [
   {
     id: "bpmn",
     label: "BPMN XML",
     shortLabel: "BPMN",
-    endpoint: "/api/migration/bpmn",
+    endpoint: "/api/migrate/bpmn",
     fileExtension: "bpmn",
     mimeType: "application/xml;charset=utf-8",
   },
   {
-    id: "java",
-    label: "Java Migration Code",
-    shortLabel: "Java",
-    endpoint: "/api/migration/java",
-    fileExtension: "java",
-    mimeType: "text/x-java-source;charset=utf-8",
-  },
-  {
     id: "documentation",
     label: "Technical Documentation",
-    shortLabel: "Documentation",
-    endpoint: "/api/migration/documentation",
+    shortLabel: "Docs",
+    endpoint: "/api/migrate/docs",
     fileExtension: "md",
     mimeType: "text/markdown;charset=utf-8",
   },
@@ -47,9 +41,17 @@ export const MIGRATION_OPERATIONS = [
     id: "overview",
     label: "Migration Overview",
     shortLabel: "Overview",
-    endpoint: "/api/migration/overview",
+    endpoint: "/api/migrate/overview",
     fileExtension: "md",
     mimeType: "text/markdown;charset=utf-8",
+  },
+  {
+    id: "java",
+    label: "Java Migration Code",
+    shortLabel: "Java",
+    endpoint: "/api/migrate/java",
+    fileExtension: "java",
+    mimeType: "text/x-java-source;charset=utf-8",
   },
 ];
 

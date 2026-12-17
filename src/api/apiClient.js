@@ -4,26 +4,32 @@ const apiClient = axios.create({
   baseURL:
     import.meta.env.VITE_API_BASE_URL || "",
 
-  timeout: 180000,
+  timeout: 600000,
 });
 
 apiClient.interceptors.response.use(
-  (response) => response,
+  function handleSuccess(response) {
+    return response;
+  },
 
-  async (error) => {
+  function handleFailure(error) {
     if (
       error.code === "ERR_CANCELED" ||
       error.name === "CanceledError"
     ) {
       return Promise.reject(
-        new Error("Generation was cancelled.")
+        new Error(
+          "Generation was cancelled."
+        )
       );
     }
 
-    if (error.code === "ECONNABORTED") {
+    if (
+      error.code === "ECONNABORTED"
+    ) {
       return Promise.reject(
         new Error(
-          "The backend request timed out after three minutes."
+          "The backend request timed out after 10 minutes."
         )
       );
     }
@@ -31,27 +37,30 @@ apiClient.interceptors.response.use(
     if (!error.response) {
       return Promise.reject(
         new Error(
-          "Cannot connect to the backend. " +
-            "Confirm that Spring Boot is running on port 8085."
+          "Cannot connect to the backend. Confirm that Spring Boot is running on port 8085."
         )
       );
     }
 
     let message =
-      `Request failed with status ` +
-      `${error.response.status}.`;
+      "Request failed with status " +
+      error.response.status +
+      ".";
 
     const responseData =
       error.response.data;
 
     if (
-      typeof responseData === "string" &&
+      typeof responseData ===
+        "string" &&
       responseData.trim()
     ) {
-      message = responseData.trim();
+      message =
+        responseData.trim();
     } else if (
       responseData &&
-      typeof responseData === "object"
+      typeof responseData ===
+        "object"
     ) {
       message =
         responseData.message ||

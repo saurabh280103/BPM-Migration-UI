@@ -126,11 +126,11 @@ function selectFile(selectedFile) {
   const fileName =
     selectedFile.name.toLowerCase();
 
-  if (!fileName.endsWith(".json")) {
+  if (!fileName.endsWith(".xml")) {
     setFile(null);
 
     setGeneralError(
-      "Upload a valid ServiceNow JSON export."
+      "Upload a valid ServiceNow xml export."
     );
 
     setStatus(
@@ -144,7 +144,7 @@ function selectFile(selectedFile) {
     setFile(null);
 
     setGeneralError(
-      "The selected JSON file is empty."
+      "The selected xml file is empty."
     );
 
     setStatus(
@@ -161,7 +161,7 @@ function selectFile(selectedFile) {
     setFile(null);
 
     setGeneralError(
-      "The JSON file must be 30 MB or smaller."
+      "The xml file must be 30 MB or smaller."
     );
 
     setStatus(
@@ -209,7 +209,7 @@ function selectFile(selectedFile) {
   function openConfiguration() {
     if (!file) {
       setGeneralError(
-        "Select a JSON file before continuing."
+        "Select a xml file before continuing."
       );
 
       return;
@@ -239,7 +239,7 @@ function selectFile(selectedFile) {
 async function startGeneration() {
   if (!file) {
     setGeneralError(
-      "Select a ServiceNow JSON export before generating outputs."
+      "Select a ServiceNow xml export before generating outputs."
     );
 
     return;

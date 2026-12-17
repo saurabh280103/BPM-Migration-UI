@@ -82,20 +82,19 @@ export default function FileDropZone({
       return;
     }
 
-    const fileName =
-      selectedFile.name.toLowerCase();
+  const fileName = selectedFile.name.toLowerCase();
 
-    if (!fileName.endsWith(".json")) {
-      setLocalError(
-        "Only JSON files are accepted."
-      );
+if (!fileName.endsWith(".xml")) {
+  setLocalError(
+    "Only XML files are accepted."
+  );
 
-      return;
-    }
+  return;
+}
 
     if (selectedFile.size === 0) {
       setLocalError(
-        "The selected JSON file is empty."
+        "The selected XML file is empty."
       );
 
       return;
@@ -106,7 +105,7 @@ export default function FileDropZone({
       MAX_FILE_SIZE_BYTES
     ) {
       setLocalError(
-        "The JSON file must be 30 MB or smaller."
+        "The JSON file must be 40 MB or smaller."
       );
 
       return;
@@ -231,7 +230,7 @@ export default function FileDropZone({
           </h2>
 
           <p>
-            Select a ServiceNow JSON export
+            Select a ServiceNow XML export
             file to begin.
           </p>
         </div>
@@ -240,7 +239,7 @@ export default function FileDropZone({
       <input
         ref={inputRef}
         type="file"
-        accept=".json,application/json"
+        accept=".xml,application/xml,text/xml"
         hidden
         disabled={disabled}
         onChange={handleInputChange}
@@ -277,7 +276,7 @@ export default function FileDropZone({
           </span>
 
           <small>
-            Accepted: JSON · Maximum 30 MB
+            Accepted: JSON · Maximum 40 MB
           </small>
         </button>
       ) : (

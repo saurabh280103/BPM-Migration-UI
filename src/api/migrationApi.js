@@ -4,6 +4,7 @@ import {
   MIGRATION_OPERATIONS,
 } from "../constants/migrationConstants";
 
+
 function removeCodeFence(content) {
   if (typeof content !== "string") {
     return "";
@@ -36,6 +37,7 @@ function removeCodeFence(content) {
   return cleanedContent;
 }
 
+
 function removeFileExtension(fileName) {
   const lastDotPosition =
     fileName.lastIndexOf(".");
@@ -50,14 +52,13 @@ function removeFileExtension(fileName) {
   );
 }
 
+
 function createOutputFileName(
   inputFileName,
   operation
 ) {
   const baseName =
-    removeFileExtension(
-      inputFileName
-    );
+    removeFileExtension(inputFileName);
 
   return (
     baseName +
@@ -67,6 +68,7 @@ function createOutputFileName(
     operation.fileExtension
   );
 }
+
 
 export async function generateOperation({
   operation,
@@ -81,36 +83,41 @@ export async function generateOperation({
 
   if (!file) {
     throw new Error(
-      "A ServiceNow JSON export is required."
+      "An XML file is required."
+    );
+  }
+
+  if (!file.name.toLowerCase().endsWith(".xml")) {
+    throw new Error(
+      "Only XML files are supported."
     );
   }
 
   const formData = new FormData();
 
-  formData.append(
-    "file",
-    file
+  formData.append("file", file);
+
+  const response = await apiClient.post(
+    operation.endpoint,
+    formData,
+    {
+      signal,
+
+      params: {
+        platform: "auto",
+      },
+
+      responseType: "text",
+
+      headers: {
+        Accept:
+          "text/plain, application/xml, text/xml, text/markdown",
+      },
+    }
   );
 
-  const response =
-    await apiClient.post(
-      operation.endpoint,
-      formData,
-      {
-        signal,
-        responseType: "text",
-
-        headers: {
-          Accept:
-            "text/plain, application/xml, text/xml, text/markdown",
-        },
-      }
-    );
-
   const content =
-    removeCodeFence(
-      response.data
-    );
+    removeCodeFence(response.data);
 
   if (!content) {
     throw new Error(
@@ -122,7 +129,7 @@ export async function generateOperation({
   return {
     id: operation.id,
     label: operation.label,
-    content: content,
+    content,
 
     fileName:
       createOutputFileName(
@@ -130,10 +137,10 @@ export async function generateOperation({
         operation
       ),
 
-    mimeType:
-      operation.mimeType,
+    mimeType: operation.mimeType,
   };
 }
+
 
 export async function generateSingleOutput({
   operation,
@@ -147,6 +154,7 @@ export async function generateSingleOutput({
   });
 }
 
+
 export async function generateAllOutputs({
   file,
   signal,
@@ -156,61 +164,64 @@ export async function generateAllOutputs({
 }) {
   if (!file) {
     throw new Error(
-      "A ServiceNow JSON export is required."
+      "An XML file is required."
     );
   }
 
-  const requests =
-    MIGRATION_OPERATIONS.map(
-      async function generateOutput(
-        operation
-      ) {
-        if (onOperationStart) {
-          onOperationStart(
-            operation
-          );
-        }
+  const results = [];
 
-        try {
-          const result =
-            await generateOperation({
-              operation,
-              file,
-              signal,
-            });
+  for (const operation of MIGRATION_OPERATIONS) {
+    if (signal?.aborted) {
+      throw new DOMException(
+        "Generation was cancelled.",
+        "AbortError"
+      );
+    }
 
-          if (onOperationSuccess) {
-            onOperationSuccess(
-              operation,
-              result
-            );
-          }
+    if (onOperationStart) {
+      onOperationStart(operation);
+    }
 
-          return {
-            operationId:
-              operation.id,
+    try {
+      const result =
+        await generateOperation({
+          operation,
+          file,
+          signal,
+        });
 
-            success: true,
-            result: result,
-          };
-        } catch (error) {
-          if (onOperationError) {
-            onOperationError(
-              operation,
-              error
-            );
-          }
-
-          return {
-            operationId:
-              operation.id,
-
-            success: false,
-            error: error,
-          };
-        }
+      if (onOperationSuccess) {
+        onOperationSuccess(
+          operation,
+          result
+        );
       }
-    );
 
-  return Promise.all(requests);
+      results.push({
+        operationId: operation.id,
+        success: true,
+        result,
+      });
+
+    } catch (error) {
+      if (signal?.aborted) {
+        throw error;
+      }
+
+      if (onOperationError) {
+        onOperationError(
+          operation,
+          error
+        );
+      }
+
+      results.push({
+        operationId: operation.id,
+        success: false,
+        error,
+      });
+    }
+  }
+
+  return results;
 }
