@@ -104,7 +104,7 @@ export default function OutputCard({
 
             {output.status ===
               OUTPUT_STATUS.IDLE &&
-              "Waiting to start"}
+              "Waiting to start..."}
           </small>
 
           {output.durationMs > 0 && (
