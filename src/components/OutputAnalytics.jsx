@@ -141,9 +141,9 @@ export default function OutputAnalytics({
 
                     <span>
                       {isSuccessful
-                        ? "Completed"
+                        ? "Completed!!!"
                         : output?.status ||
-                          "Waiting"}
+                          "Waiting!!!"}
                     </span>
                   </div>
                 </div>
