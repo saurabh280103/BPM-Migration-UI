@@ -18,69 +18,163 @@ const OUTPUT_ICONS = {
 
 export default function MigrationConfiguration({
   file,
+  selectedPlatform = "auto",
+  selectedOperations = [],
+  onSelectionChange,
   onBack,
   onGenerate,
 }) {
+  const selectedCount = selectedOperations.length;
+
+  const allSelected =
+    selectedCount === MIGRATION_OPERATIONS.length;
+
+  function handleSelectAll(event) {
+    if (event.target.checked) {
+      onSelectionChange(
+        MIGRATION_OPERATIONS.map(
+          (operation) => operation.id
+        )
+      );
+    } else {
+      onSelectionChange([]);
+    }
+  }
+
+  function handleOperationChange(operationId) {
+    const isSelected =
+      selectedOperations.includes(operationId);
+
+    if (isSelected) {
+      onSelectionChange(
+        selectedOperations.filter(
+          (id) => id !== operationId
+        )
+      );
+    } else {
+      onSelectionChange([
+        ...selectedOperations,
+        operationId,
+      ]);
+    }
+  }
+
+  function handleGenerate() {
+    if (selectedCount === 0) {
+      return;
+    }
+
+    onGenerate();
+  }
+
   return (
     <div>
       <p className="eyebrow purple">
         Step 2
       </p>
 
-      <h2>Confirm generated outputs</h2>
+      <h2>
+        Configure Migration Outputs
+      </h2>
 
       <p className="section-description">
-        The same JSON file will be sent to four
-        migration endpoints in parallel.
+        Select which outputs you want to generate
+        from your uploaded XML file.
       </p>
 
       <div className="selected-file">
         <div className="selected-file-details">
           <strong>
-            {file?.name ||
-              "No file selected"}
+            {file?.name || "No file selected"}
           </strong>
 
           <span>
-            ServiceNow JSON export
+            XML Export | Source:{" "}
+            {selectedPlatform.toUpperCase()}
           </span>
         </div>
       </div>
 
-      <div className="output-selection-list">
-        {MIGRATION_OPERATIONS.map(
-          (operation) => {
-            const Icon =
-              OUTPUT_ICONS[
-                operation.id
-              ];
+      {/* Select All */}
 
-            return (
-              <div
-                className="output-selection-row"
-                key={operation.id}
-              >
-                <div className="output-selection-icon">
-                  <Icon
-                    size={18}
-                    aria-hidden="true"
-                  />
-                </div>
+      <div className="output-select-all">
+        <label>
+          <input
+            type="checkbox"
+            checked={allSelected}
+            onChange={handleSelectAll}
+          />
 
-                <div>
-                  <strong>
-                    {operation.label}
-                  </strong>
+          <strong>Select All Outputs</strong>
+        </label>
 
-                  <span>
-                    {operation.endpoint}
-                  </span>
-                </div>
-              </div>
-            );
-          }
-        )}
+        <span>
+          {selectedCount} of{" "}
+          {MIGRATION_OPERATIONS.length} selected
+        </span>
       </div>
+
+      {/* Individual Outputs */}
+
+      <div className="output-selection-list">
+        {MIGRATION_OPERATIONS.map((operation) => {
+          const Icon =
+            OUTPUT_ICONS[operation.id];
+
+          const isSelected =
+            selectedOperations.includes(
+              operation.id
+            );
+
+          return (
+            <label
+              className={
+                isSelected
+                  ? "output-selection-row output-row-selected"
+                  : "output-selection-row"
+              }
+              key={operation.id}
+            >
+              <input
+                type="checkbox"
+                checked={isSelected}
+                onChange={() =>
+                  handleOperationChange(
+                    operation.id
+                  )
+                }
+                className="output-checkbox"
+              />
+
+              <div className="output-selection-icon">
+                <Icon
+                  size={18}
+                  aria-hidden="true"
+                />
+              </div>
+
+              <div>
+                <strong>
+                  {operation.label}
+                </strong>
+
+                <span>
+                  {operation.endpoint}
+                </span>
+              </div>
+            </label>
+          );
+        })}
+      </div>
+
+      {selectedCount === 0 && (
+        <p
+          className="inline-error"
+          role="alert"
+        >
+          Select at least one output to continue.
+        </p>
+      )}
 
       <div className="button-row">
         <button
@@ -94,9 +188,13 @@ export default function MigrationConfiguration({
         <button
           type="button"
           className="primary-button"
-          onClick={onGenerate}
+          onClick={handleGenerate}
+          disabled={selectedCount === 0}
         >
-          Generate all outputs
+          Generate {selectedCount}{" "}
+          {selectedCount === 1
+            ? "Output"
+            : "Outputs"}
         </button>
       </div>
     </div>

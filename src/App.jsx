@@ -29,6 +29,8 @@ export default function App() {
         return (
           <FileDropZone
             file={migration.file}
+            selectedPlatform={migration.selectedPlatform}
+            onPlatformChange={migration.setSelectedPlatform}
             error={migration.generalError}
             disabled={
               migration.status ===
@@ -50,6 +52,9 @@ export default function App() {
         return (
           <MigrationConfiguration
             file={migration.file}
+            selectedPlatform={migration.selectedPlatform}
+            selectedOperations={migration.selectedOperations}
+            onSelectionChange={migration.setSelectedOperations}
             onBack={
               migration.backToUpload
             }
@@ -62,34 +67,38 @@ export default function App() {
       case MIGRATION_STATUS.PROCESSING:
       case MIGRATION_STATUS.COMPLETED:
         return (
-         <MigrationProgress
-  outputs={migration.outputs}
-  completedCount={
-    migration.completedCount
-  }
-  failedCount={
-    migration.failedCount
-  }
-  isProcessing={isProcessing}
-  selectedOutputId={
-    migration.selectedOutputId
-  }
-  onSelectOutput={
-    migration.setSelectedOutputId
-  }
-  onCancel={
-    migration.cancelGeneration
-  }
-  onRetry={
-    migration.retryOperation
-  }
-  onDownload={
-    migration.downloadOutput
-  }
-  onReset={
-    migration.resetMigration
-  }
-/>
+          <MigrationProgress
+            outputs={migration.outputs}
+            selectedOperations={migration.selectedOperations}
+            completedCount={
+              migration.completedCount
+            }
+            failedCount={
+              migration.failedCount
+            }
+            isProcessing={isProcessing}
+            selectedOutputId={
+              migration.selectedOutputId
+            }
+            onSelectOutput={
+              migration.setSelectedOutputId
+            }
+            onCancel={
+              migration.cancelGeneration
+            }
+            onRetry={
+              migration.retryOperation
+            }
+            onDownload={
+              migration.downloadOutput
+            }
+            onDownloadAll={
+              migration.downloadAllOutputs
+            }
+            onReset={
+              migration.resetMigration
+            }
+          />
         );
 
       default:
@@ -133,15 +142,17 @@ export default function App() {
         </main>
 
         {(
-  migration.status ===
-    MIGRATION_STATUS.PROCESSING ||
-  migration.status ===
-    MIGRATION_STATUS.COMPLETED
-) && (
-  <OutputAnalytics
-    outputs={migration.outputs}
-  />
-)}
+          migration.status ===
+          MIGRATION_STATUS.PROCESSING ||
+          migration.status ===
+          MIGRATION_STATUS.COMPLETED
+        ) && (
+            <OutputAnalytics
+              outputs={migration.outputs}
+              selectedOperations={migration.selectedOperations}
+
+            />
+          )}
       </div>
     </div>
   );

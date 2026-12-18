@@ -1,46 +1,3 @@
-// import { FileUp, File, X, AlertCircle } from "lucide-react";
-// import { useRef, useState } from "react";
-
-// export default function FileDropZone({ file, onFileSelect, onRemove, error, disabled = false }) {
-//     const inputRef = useRef(null);
-//     const [dragging, setDragging] = useState(false);
-
-//     function acceptFiles(fileList) {
-//         if (fileList?.[0]) onFileSelect(fileList[0]);
-//     }
-
-//     return (
-//         <section className="panel">
-//             <div className="section-heading">
-//                 <div><span className="eyebrow">STEP 01</span><h2>Upload ServiceNow export</h2>
-//                     <p>Select an application export file to begin.</p></div>
-//             </div>
-//             <input ref={inputRef} type="file" accept=".json,application/json" hidden
-//                 disabled={disabled} onChange={(e) => { acceptFiles(e.target.files); e.target.value = ""; }} />
-//             {!file ? (
-//                 <button type="button" className={`drop-zone ${dragging ? "dragging" : ""}`}
-//                     disabled={disabled} onClick={() => inputRef.current?.click()}
-//                     onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
-//                     onDragLeave={() => setDragging(false)}
-//                     onDrop={(e) => { e.preventDefault(); setDragging(false); acceptFiles(e.dataTransfer.files); }}>
-//                     <span className="upload-icon"><FileUp size={26} /></span>
-//                     <strong>Drop your export file here</strong>
-//                     <span>or <span className="browse-link">browse files</span></span>
-//                     <small>Accepted: JSON · Maximum 10 MB</small>
-//                 </button>
-//             ) : (
-//                 <div className="file-card">
-//                     <span className="file-icon"><File size={22} /></span>
-//                     <div className="file-details"><strong>{file.name}</strong><small>{(file.size / 1024 / 1024).toFixed(2)} MB · Ready to configure</small></div>
-//                     <button className="icon-button" type="button" aria-label="Remove file" disabled={disabled} onClick={onRemove}><X size={18} /></button>
-//                 </div>
-//             )}
-//             {error && <p className="inline-error"><AlertCircle size={16} />{error}</p>}
-//         </section>
-//     );
-// }
-
-
 import {
   AlertCircle,
   ArrowRight,
@@ -55,13 +12,38 @@ import {
 } from "react";
 
 const MAX_FILE_SIZE_BYTES =
-  30 * 1024 * 1024;
+  40 * 1024 * 1024;
+
+const PLATFORM_OPTIONS = [
+  {
+    value: "auto",
+    label: "Auto Detect",
+  },
+  {
+    value: "servicenow",
+    label: "ServiceNow",
+  },
+  {
+    value: "pega",
+    label: "Pega",
+  },
+  {
+    value: "camunda",
+    label: "Camunda",
+  },
+  {
+    value: "dmn",
+    label: "DMN",
+  },
+];
 
 export default function FileDropZone({
   file,
   onSelect,
   onRemove,
   onContinue,
+  selectedPlatform = "auto",
+  onPlatformChange,
   error,
   disabled = false,
 }) {
@@ -73,30 +55,40 @@ export default function FileDropZone({
   const [localError, setLocalError] =
     useState("");
 
-  function validateAndSelectFile(
-    selectedFile
-  ) {
+  // const [selectedPlatform, setSelectedPlatform] =
+  //   useState("auto");
+
+  function handlePlatformChange(event) {
+    const platform = event.target.value;
+
+    // setSelectedPlatform(platform);
+
+    if (typeof onPlatformChange === "function") {
+      onPlatformChange(platform);
+    }
+  }
+
+  function validateAndSelectFile(selectedFile) {
     setLocalError("");
 
     if (!selectedFile) {
       return;
     }
 
-  const fileName = selectedFile.name.toLowerCase();
+    const fileName =
+      selectedFile.name.toLowerCase();
 
-if (!fileName.endsWith(".xml")) {
-  setLocalError(
-    "Only XML files are accepted."
-  );
-
-  return;
-}
+    if (!fileName.endsWith(".xml")) {
+      setLocalError(
+        "Only XML files are accepted."
+      );
+      return;
+    }
 
     if (selectedFile.size === 0) {
       setLocalError(
         "The selected XML file is empty."
       );
-
       return;
     }
 
@@ -105,9 +97,8 @@ if (!fileName.endsWith(".xml")) {
       MAX_FILE_SIZE_BYTES
     ) {
       setLocalError(
-        "The JSON file must be 40 MB or smaller."
+        "The XML file must be 40 MB or smaller."
       );
-
       return;
     }
 
@@ -115,7 +106,6 @@ if (!fileName.endsWith(".xml")) {
       setLocalError(
         "File selection is not connected correctly."
       );
-
       return;
     }
 
@@ -130,16 +120,11 @@ if (!fileName.endsWith(".xml")) {
       return;
     }
 
-    validateAndSelectFile(
-      fileList[0]
-    );
+    validateAndSelectFile(fileList[0]);
   }
 
   function handleInputChange(event) {
-    acceptFiles(
-      event.target.files
-    );
-
+    acceptFiles(event.target.files);
     event.target.value = "";
   }
 
@@ -169,9 +154,7 @@ if (!fileName.endsWith(".xml")) {
       return;
     }
 
-    acceptFiles(
-      event.dataTransfer.files
-    );
+    acceptFiles(event.dataTransfer.files);
   }
 
   function openFilePicker() {
@@ -183,9 +166,7 @@ if (!fileName.endsWith(".xml")) {
   function handleRemove() {
     setLocalError("");
 
-    if (
-      typeof onRemove === "function"
-    ) {
+    if (typeof onRemove === "function") {
       onRemove();
     }
   }
@@ -195,19 +176,15 @@ if (!fileName.endsWith(".xml")) {
 
     if (!file) {
       setLocalError(
-        "Select a JSON file before continuing."
+        "Select an XML file before continuing."
       );
-
       return;
     }
 
-    if (
-      typeof onContinue !== "function"
-    ) {
+    if (typeof onContinue !== "function") {
       setLocalError(
         "Continue action is not connected correctly."
       );
-
       return;
     }
 
@@ -219,6 +196,7 @@ if (!fileName.endsWith(".xml")) {
 
   return (
     <section className="panel">
+
       <div className="section-heading">
         <div>
           <span className="eyebrow">
@@ -226,15 +204,66 @@ if (!fileName.endsWith(".xml")) {
           </span>
 
           <h2>
-            Upload ServiceNow export
+            Upload Process XML
           </h2>
 
           <p>
-            Select a ServiceNow XML export
-            file to begin.
+            Select your source platform and
+            upload an XML export file.
           </p>
         </div>
       </div>
+
+      {/* Platform Selection */}
+
+      <div className="platform-selection">
+
+        <h3>
+          Select Source Platform
+        </h3>
+
+        <p>
+          Choose the platform from which
+          your XML file was exported.
+        </p>
+
+        <div className="platform-options">
+
+          {PLATFORM_OPTIONS.map((platform) => (
+
+            <label
+              key={platform.value}
+              className={
+                selectedPlatform === platform.value
+                  ? "platform-option selected"
+                  : "platform-option"
+              }
+            >
+
+              <input
+                type="radio"
+                name="sourcePlatform"
+                value={platform.value}
+                checked={
+                  selectedPlatform === platform.value
+                }
+                onChange={handlePlatformChange}
+                disabled={disabled}
+              />
+
+              <span>
+                {platform.label}
+              </span>
+
+            </label>
+
+          ))}
+
+        </div>
+
+      </div>
+
+      {/* File Input */}
 
       <input
         ref={inputRef}
@@ -246,6 +275,7 @@ if (!fileName.endsWith(".xml")) {
       />
 
       {!file ? (
+
         <button
           type="button"
           className={
@@ -260,12 +290,13 @@ if (!fileName.endsWith(".xml")) {
           onDragLeave={handleDragLeave}
           onDrop={handleDrop}
         >
+
           <span className="upload-icon">
             <FileUp size={26} />
           </span>
 
           <strong>
-            Drop your export file here
+            Drop your XML file here
           </strong>
 
           <span>
@@ -276,17 +307,23 @@ if (!fileName.endsWith(".xml")) {
           </span>
 
           <small>
-            Accepted: JSON · Maximum 40 MB
+            Accepted: XML · Maximum 40 MB
           </small>
+
         </button>
+
       ) : (
+
         <>
+
           <div className="file-card">
+
             <span className="file-icon">
               <File size={22} />
             </span>
 
             <div className="file-details">
+
               <strong>
                 {file.name}
               </strong>
@@ -299,6 +336,7 @@ if (!fileName.endsWith(".xml")) {
                 ).toFixed(2)}{" "}
                 MB · Ready to configure
               </small>
+
             </div>
 
             <button
@@ -310,9 +348,11 @@ if (!fileName.endsWith(".xml")) {
             >
               <X size={18} />
             </button>
+
           </div>
 
           <div className="upload-actions">
+
             <div className="upload-ready-message">
               File validated and ready
             </div>
@@ -324,14 +364,17 @@ if (!fileName.endsWith(".xml")) {
               onClick={handleContinue}
             >
               Continue
-
               <ArrowRight size={17} />
             </button>
+
           </div>
+
         </>
+
       )}
 
       {displayedError && (
+
         <p
           className="inline-error"
           role="alert"
@@ -342,7 +385,9 @@ if (!fileName.endsWith(".xml")) {
             {displayedError}
           </span>
         </p>
+
       )}
+
     </section>
   );
 }

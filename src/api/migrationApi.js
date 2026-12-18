@@ -73,6 +73,7 @@ function createOutputFileName(
 export async function generateOperation({
   operation,
   file,
+  platform = "auto",
   signal,
 }) {
   if (!operation) {
@@ -104,7 +105,7 @@ export async function generateOperation({
       signal,
 
       params: {
-        platform: "auto",
+        platform,
       },
 
       responseType: "text",
@@ -122,7 +123,7 @@ export async function generateOperation({
   if (!content) {
     throw new Error(
       operation.label +
-        " returned an empty response."
+      " returned an empty response."
     );
   }
 
@@ -145,11 +146,13 @@ export async function generateOperation({
 export async function generateSingleOutput({
   operation,
   file,
+  platform = "auto",
   signal,
 }) {
   return generateOperation({
     operation,
     file,
+    platform,
     signal,
   });
 }
@@ -157,6 +160,8 @@ export async function generateSingleOutput({
 
 export async function generateAllOutputs({
   file,
+  platform = "auto",
+  selectedOperations,
   signal,
   onOperationStart,
   onOperationSuccess,
@@ -170,7 +175,19 @@ export async function generateAllOutputs({
 
   const results = [];
 
-  for (const operation of MIGRATION_OPERATIONS) {
+  const operationsToGenerate =
+    MIGRATION_OPERATIONS.filter(
+      (operation) =>
+        selectedOperations.includes(operation.id)
+    );
+
+  if (operationsToGenerate.length === 0) {
+    throw new Error(
+      "Select at least one output to generate."
+    );
+  }
+
+  for (const operation of operationsToGenerate) {
     if (signal?.aborted) {
       throw new DOMException(
         "Generation was cancelled.",
@@ -187,6 +204,7 @@ export async function generateAllOutputs({
         await generateOperation({
           operation,
           file,
+          platform,
           signal,
         });
 
