@@ -5,7 +5,7 @@ import {
   FileUp,
   X,
 } from "lucide-react";
-
+import PlatformIdentity from "./PlatformIdentity";
 import {
   useRef,
   useState,
@@ -216,16 +216,22 @@ export default function FileDropZone({
 
       {/* Platform Selection */}
 
-      <div className="platform-selection">
+   <div className="platform-selection">
 
-        <h3>
-          Select Source Platform
-        </h3>
+  <h3 className="platform-selection-heading">
+    {selectedPlatform === "auto" ? (
+      "Select Source Platform"
+    ) : (
+      <PlatformIdentity
+        platform={selectedPlatform}
+      />
+    )}
+  </h3>
 
-        <p>
-          Choose the platform from which
-          your XML file was exported.
-        </p>
+  <p>
+    Choose the platform from which
+    your XML file was exported.
+  </p>
 
         <div className="platform-options">
 

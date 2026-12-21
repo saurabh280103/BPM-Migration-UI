@@ -4,11 +4,13 @@ import {
   FileText,
   Workflow,
 } from "lucide-react";
-
+import PlatformIdentity from "./PlatformIdentity";
 import {
   MIGRATION_OPERATIONS,
 } from "../constants/migrationConstants";
-
+import {
+  ArrowRight,
+} from "lucide-react";
 const OUTPUT_ICONS = {
   bpmn: Workflow,
   java: Braces,
@@ -93,6 +95,60 @@ export default function MigrationConfiguration({
             {selectedPlatform.toUpperCase()}
           </span>
         </div>
+      </div>
+
+      <div className="migration-direction">
+
+        <div className="migration-direction-heading">
+          <span className="eyebrow">
+            MIGRATION TARGET
+          </span>
+
+          <h3>
+            Source to Target Platform
+          </h3>
+        </div>
+
+        <div className="migration-direction-flow">
+
+          <div className="migration-platform-card">
+
+            <span className="migration-platform-label">
+              SOURCE
+            </span>
+
+            <PlatformIdentity
+              platform={selectedPlatform}
+            />
+
+          </div>
+
+          <div className="migration-direction-arrow">
+            <ArrowRight size={22} />
+          </div>
+
+          <div className="migration-platform-card">
+
+            <span className="migration-platform-label">
+              TARGET
+            </span>
+
+            <span className="platform-identity">
+
+              <span className="platform-identity-icon target-icon">
+                <Workflow size={19} />
+              </span>
+
+              <span className="platform-identity-name">
+                Camunda 8
+              </span>
+
+            </span>
+
+          </div>
+
+        </div>
+
       </div>
 
       {/* Select All */}

@@ -2294,3 +2294,108 @@ footer span {
     flex: 1;
   }
 }
+
+/* Platform Identity */
+
+.platform-identity {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.platform-identity-icon {
+  width: 34px;
+  height: 34px;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 9px;
+}
+
+.platform-identity-name {
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+/* Migration Direction */
+
+.migration-direction {
+  margin-top: 22px;
+  margin-bottom: 24px;
+
+  padding: 20px;
+
+  background: #0b1426;
+  border: 1px solid #26334d;
+  border-radius: 12px;
+}
+
+.migration-direction-heading {
+  margin-bottom: 18px;
+}
+
+.migration-direction-heading h3 {
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 700;
+  margin: 7px 0 0;
+}
+
+.migration-direction-flow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.migration-platform-card {
+  flex: 1;
+  min-width: 0;
+
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+
+  padding: 18px;
+
+  background: #101c32;
+  border: 1px solid #293750;
+  border-radius: 10px;
+}
+
+.migration-platform-label {
+  color: #94a3b8;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+}
+
+.migration-direction-arrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  color: #2dd4bf;
+}
+
+.target-icon {
+  color: #f59e0b;
+  background: rgba(245, 158, 11, 0.1);
+}
+
+@media (max-width: 600px) {
+  .migration-direction-flow {
+    flex-direction: column;
+  }
+
+  .migration-platform-card {
+    width: 100%;
+  }
+
+  .migration-direction-arrow {
+    transform: rotate(90deg);
+  }
+}
