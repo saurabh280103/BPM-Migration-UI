@@ -27,14 +27,14 @@ const PLATFORM_OPTIONS = [
     value: "pega",
     label: "Pega",
   },
-  {
-    value: "camunda",
-    label: "Camunda",
-  },
-  {
-    value: "dmn",
-    label: "DMN",
-  },
+  // {
+  //   value: "camunda",
+  //   label: "Camunda",
+  // },
+  // {
+  //   value: "dmn",
+  //   label: "DMN",
+  // },
 ];
 
 export default function FileDropZone({

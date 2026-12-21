@@ -11,6 +11,9 @@ import {
 import {
   ArrowRight,
 } from "lucide-react";
+
+import camunda8Logo from "../assets/camunda8.png";
+
 const OUTPUT_ICONS = {
   bpmn: Workflow,
   java: Braces,
@@ -133,17 +136,11 @@ export default function MigrationConfiguration({
               TARGET
             </span>
 
-            <span className="platform-identity">
-
-              <span className="platform-identity-icon target-icon">
-                <Workflow size={19} />
-              </span>
-
-              <span className="platform-identity-name">
-                Camunda 8
-              </span>
-
-            </span>
+            <img
+                src={camunda8Logo}
+                alt="Camunda 8"
+                className="camunda8-logo"
+            />
 
           </div>
 
